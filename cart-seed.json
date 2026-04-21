@@ -1,0 +1,32 @@
+{
+  "id": "fulano@detal.com.br",
+  "items": [
+    {
+      "productId": "4",
+      "icon": "🍊",
+      "description": "Tangerina (kg)",
+      "unitPrice": 3.5,
+      "quantity": 1,
+      "total": 3.5,
+      "id": "4"
+    },
+    {
+      "productId": "13",
+      "icon": "🍒",
+      "description": "Cereja (kg)",
+      "unitPrice": 3.5,
+      "quantity": 3,
+      "total": 10.5,
+      "id": "13"
+    },
+    {
+      "productId": "17",
+      "icon": "🥥",
+      "description": "Coco (un)",
+      "unitPrice": 4.5,
+      "quantity": 2,
+      "total": 9,
+      "id": "17"
+    }
+  ]
+}

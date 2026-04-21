@@ -7,12 +7,18 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Organico", "Organico\Organi
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Organico.Library", "Organico.Library\Organico.Library.csproj", "{511F61D0-0EB2-4B4E-9AD3-CEE96BA1220F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Organico.FunctionApp", "Organico.FunctionApp\Organico.FunctionApp.csproj", "{10D871A8-D724-4DB3-8976-2B1753C4152E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{10D871A8-D724-4DB3-8976-2B1753C4152E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{10D871A8-D724-4DB3-8976-2B1753C4152E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{10D871A8-D724-4DB3-8976-2B1753C4152E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{10D871A8-D724-4DB3-8976-2B1753C4152E}.Release|Any CPU.Build.0 = Release|Any CPU
 		{ECE79C8E-BDBC-415C-9DEE-B123B4E49A54}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{ECE79C8E-BDBC-415C-9DEE-B123B4E49A54}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{ECE79C8E-BDBC-415C-9DEE-B123B4E49A54}.Release|Any CPU.ActiveCfg = Release|Any CPU

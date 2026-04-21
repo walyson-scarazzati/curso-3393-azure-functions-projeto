@@ -12,8 +12,8 @@ namespace Organico.Library
 
         public void InitializeAsync()
         {
-            _client = new CosmosClient(Environment.GetEnvironmentVariable("CosmosDB_URI"), Environment.GetEnvironmentVariable("CosmosDB_KEY"));
-            _database = _client.GetDatabase("organico");
+            _client = new CosmosClient(Environment.GetEnvironmentVariable("CosmosDB_CONNECTIONSTRING"));
+            _database = _client.GetDatabase(Environment.GetEnvironmentVariable("CosmosDB_DATABASE"));
             _container = _database.GetContainer(ContainerId);
         }
     }
