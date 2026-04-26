@@ -29,6 +29,10 @@
                 <span class="col col-3 mt-0 h6 border-left border-light text-right">@cartItem.Total.ToString("0.00")</span>
             </div>
         }
+        <div class="row alert alert-success flex-row align-items-center">
+            <span class="col col-6 mt-0 h5 text-right font-weight-bold">Total do Carrinho:</span>
+            <span class="col col-3 mt-0 h5 offset-3 text-right font-weight-bold">@Model.TotalAmount.ToString("0.00")</span>
+        </div>
     </div>
 </div>
 

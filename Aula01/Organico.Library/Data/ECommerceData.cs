@@ -5,15 +5,13 @@ using System.Text;
 
 namespace Organico.Library.Data
 {
-    public class ECommerceData : BaseECommerceData, IECommerceData
+    public class ECommerceData : BaseECommerceData
     {
         private List<Order> _orders = new List<Order>();
         private Dictionary<string, CartItem> _cartItems;
 
         private IConfiguration _configuration;
-
-        // 1. Novo objeto cliente para acesso cliente de requisições HTTP
-        private readonly HttpClient _httpClient = new HttpClient();
+        private static HttpClient _httpClient = new();
 
         private static ECommerceData? instance;
         public static ECommerceData Instance
@@ -36,14 +34,14 @@ namespace Organico.Library.Data
 
             _orders = new List<Order>
             {
-                new Order("1006", new DateTime(2021, 10, 11, 3, 3, 0), 7, 70.00m),
-                new Order("1007", new DateTime(2021, 10, 12, 17, 17, 0), 2, 20.00m),
-                new Order("1008", new DateTime(2021, 10, 13, 21, 9, 0), 5, 50.00m),
-                new Order("1002", new DateTime(2021, 10, 2, 23, 3, 0), 5, 50.00m, (byte)OrderStatus.ForDelivery),
-                new Order("1003", new DateTime(2021, 10, 9, 7, 7, 0), 3, 30.00m, (byte)OrderStatus.ForDelivery),
-                new Order("1001", new DateTime(2021, 10, 1, 18, 32, 0), 5, 35.00m, (byte)OrderStatus.Rejected),
-                new Order("1004", new DateTime(2021, 10, 3, 17, 17, 0), 2, 24.00m, (byte)OrderStatus.Rejected),
-                new Order("1005", new DateTime(2021, 10, 7, 9, 12, 0), 4, 17.00m, (byte)OrderStatus.Rejected)
+                //new Order("1006", new DateTime(2021, 10, 11, 3, 3, 0), 7, 70.00m),
+                //new Order("1007", new DateTime(2021, 10, 12, 17, 17, 0), 2, 20.00m),
+                //new Order("1008", new DateTime(2021, 10, 13, 21, 9, 0), 5, 50.00m),
+                //new Order("1002", new DateTime(2021, 10, 2, 23, 3, 0), 5, 50.00m, (byte)OrderStatus.ForDelivery),
+                //new Order("1003", new DateTime(2021, 10, 9, 7, 7, 0), 3, 30.00m, (byte)OrderStatus.ForDelivery),
+                //new Order("1001", new DateTime(2021, 10, 1, 18, 32, 0), 5, 35.00m, (byte)OrderStatus.Rejected),
+                //new Order("1004", new DateTime(2021, 10, 3, 17, 17, 0), 2, 24.00m, (byte)OrderStatus.Rejected),
+                //new Order("1005", new DateTime(2021, 10, 7, 9, 12, 0), 4, 17.00m, (byte)OrderStatus.Rejected)
             };
         }
 
@@ -52,149 +50,148 @@ namespace Organico.Library.Data
             _configuration = configuration;
         }
 
-        private Uri GetCarrinhoUri()
+        public async Task<List<CartItem>> GetCartItems()
         {
-            var carrinhoUrl = _configuration?["CarrinhoUrl"];
+            // 1. Comentar o fluxo atual de itens em memória
+            //var items = _cartItems.Values.ToList();
 
-            if (string.IsNullOrWhiteSpace(carrinhoUrl))
+            // 2. Obter a URI da Azure Function do carrinho
+            var carrinhoUrl = new Uri(_configuration["CarrinhoUrl"]);
+
+            // 3. Realizar a requisição para a Azure Function do carrinho
+            var response = await _httpClient.GetAsync(carrinhoUrl);
+
+            // 4. Tratar o resultado JSON do carrinho
+            var jsonResponse = await response.Content.ReadAsStringAsync();
+            var items = JsonConvert.DeserializeObject<List<CartItem>>(jsonResponse);
+
+            _cartItems.Clear();
+            foreach (var item in items)
             {
-                throw new InvalidOperationException("A configuração 'CarrinhoUrl' não foi definida.");
+                _cartItems[item.ProductId] = item;
             }
-
-            return new Uri(carrinhoUrl);
+            return items;
         }
 
-        public async Task<List<CartItem>> GetCartItems()
-       {
-           // 1. Comentar o fluxo atual de itens em memória
-           //var items = _cartItems.Values.ToList();
-
-           // 2. Obter a URI da Azure Function do carrinho
-           var carrinhoUrl = GetCarrinhoUri();
-
-           // 3. Realizar a requisição para a Azure Function do carrinho
-           var response = await _httpClient.GetAsync(carrinhoUrl);
-
-           // 4. Tratar o resultado JSON do carrinho
-          var jsonResponse = await response.Content.ReadAsStringAsync();
-           var items = JsonConvert.DeserializeObject<List<CartItem>>(jsonResponse) ?? new List<CartItem>();
-
-           _cartItems.Clear();
-           foreach (var item in items)
-           {
-               _cartItems[item.ProductId] = item;
-           }
-           return items;
-       }
-        
         // Adiciona um item ao carrinho de compras
-             // Adiciona um item ao carrinho de compras
-       public async Task AddCartItem(CartItem cartItem)
-       {
-           var products = GetProductList();
-           var product = products.FirstOrDefault(p => p.Id == cartItem.ProductId);
+        public async Task AddCartItem(CartItem cartItem)
+        {
+            var products = GetProductList();
+            var product = products.FirstOrDefault(p => p.Id == cartItem.ProductId);
 
-           // 1. Comentar o fluxo atual
-           //if (product != null)
-           //{
-           //    var newCartItem = new CartItem(cartItem.Id, product.Id, product.Icon, product.Description, product.UnitPrice, cartItem.Quantity);
-           //    _cartItems[newCartItem.ProductId] = newCartItem;
-           //}
+            // 1. Comentar o fluxo atual
+            //if (product != null)
+            //{
+            //    var newCartItem = new CartItem(cartItem.Id, product.Id, product.Icon, product.Description, product.UnitPrice, cartItem.Quantity);
+            //    _cartItems[newCartItem.ProductId] = newCartItem;
+            //}
 
-           // 2. Obter a URI da Azure Function do carrinho
-           var carrinhoUrl = GetCarrinhoUri();
+            // 2. Obter a URI da Azure Function do carrinho
+            var carrinhoUrl = new Uri(_configuration["CarrinhoUrl"]);
 
-           // 3. Serializar o item do carrinho
-           var jsonItems = JsonConvert.SerializeObject(cartItem);
-           var stringContent = new StringContent(jsonItems, Encoding.UTF8, "application/json");
+            // 3. Serializar o item do carrinho
+            var jsonItems = JsonConvert.SerializeObject(cartItem);
+            var stringContent = new StringContent(jsonItems, Encoding.UTF8, "application/json");
 
-           // 4. Invocar o HTTP Post para adicionar/modificar/remover item do carrinho
-           await _httpClient.PostAsync(carrinhoUrl, stringContent);
-       }
-
+            // 4. Invocar o HTTP Post para adicionar/modificar/remover item do carrinho
+            await _httpClient.PostAsync(carrinhoUrl, stringContent);
+        }
 
         // Cria um novo pedido e limpa o carrinho de compras
-        public void CheckOut()
+        public async Task CheckOutAsync()
         {
-            _orders = GetOrders();
+            _orders = await GetOrdersAsync();
             var orderId = _orders.Any() ? _orders.Max(o => int.Parse(o.Id) + 1) : 0;
             int itemCount = _cartItems.Count;
             var total = _cartItems.Values.Sum(item => item.Quantity * item.UnitPrice);
             var order = new Order(orderId.ToString(), DateTime.Now, itemCount, total);
 
-            SaveOrder(order);
+            await SaveOrderAsync(order);
 
-            // 5. Limpar o carrinho
             foreach (var item in _cartItems)
             {
                 var cartItem = item.Value;
                 cartItem.Quantity = 0;
-                AddCartItem(cartItem);
+                await AddCartItem(cartItem);
             }
 
             _cartItems.Clear();
         }
 
         // Obtém pedidos aguardando pagamento
-        public List<Order> GetOrdersAwaitingPayment()
+        public async Task<List<Order>> GetOrdersAwaitingPaymentAsync()
         {
-            return GetFilteredOrders(OrderStatus.AwaitingPayment);
+            return await GetFilteredOrdersAsync(OrderStatus.AwaitingPayment);
         }
 
-        // Obtém pedidos prontos para entrega
-        public List<Order> GetOrdersForDelivery()
-        {
-            return GetFilteredOrders(OrderStatus.ForDelivery);
-        }
 
         // Obtém pedidos prontos para entrega
-        public List<Order> GetOrdersRejected()
+        public async Task<List<Order>> GetOrdersForDeliveryAsync()
         {
-            return GetFilteredOrders(OrderStatus.Rejected);
+            return await GetFilteredOrdersAsync(OrderStatus.ForDelivery);
+        }
+
+        // Obtém pedidos com pagamento recusado
+        public async Task<List<Order>> GetOrdersRejectedAsync()
+        {
+            return await GetFilteredOrdersAsync(OrderStatus.Rejected);
         }
 
         // Move pedido aguardando pagamento para pronto para entrega
-        public void ApprovePayment()
+        public async Task ApprovePaymentAsync()
         {
-            var orders = GetFilteredOrders(OrderStatus.AwaitingPayment);
+            var orders = await GetFilteredOrdersAsync(OrderStatus.AwaitingPayment);
             if (orders.Any())
             {
                 var order = orders.OrderBy(o => int.Parse(o.Id)).First();
                 order.Status = (int)OrderStatus.ForDelivery;
-                SaveOrder(order);
+                await SaveOrderAsync(order);
             }
         }
 
         // Move pedido aguardando pagamento para pagamento recusado
-        public void RejectPayment()
+        public async Task RejectPaymentAsync()
         {
-            var orders = GetFilteredOrders(OrderStatus.AwaitingPayment);
+            var orders = await GetFilteredOrdersAsync(OrderStatus.AwaitingPayment);
             if (orders.Any())
             {
                 var order = orders.OrderBy(o => int.Parse(o.Id)).First();
                 order.Status = (int)OrderStatus.Rejected;
-                SaveOrder(order);
+                await SaveOrderAsync(order);
             }
         }
 
         // Obtém pedidos filtrados por status
-        private List<Order> GetFilteredOrders(OrderStatus filterStatus)
+        private async Task<List<Order>> GetFilteredOrdersAsync(OrderStatus filterStatus)
         {
-            _orders = GetOrders();
+            _orders = await GetOrdersAsync();
             return _orders.Where(o => o.Status == (byte)filterStatus).ToList();
         }
 
         // Obtém os pedidos
-        private List<Order> GetOrders()
+        private async Task<List<Order>> GetOrdersAsync()
         {
-            var orders = _orders.ToList();
-            orders.Sort((order1, order2) => order2.Id.CompareTo(order1.Id));
-            return orders;
+            // 1. Comentar fluxo atual
+            //var orders = _orders.ToList();
+            //orders.Sort((order1, order2) => order2.Id.CompareTo(order1.Id));
+            //return orders;
+
+            // 2. Obter a URI da Azure Function dos pedidos
+            var pedidosUri = new Uri(_configuration["PedidosUrl"]);
+
+            // 3. Realizar a requisição para a Azure Function dos pedidos
+            var response = await _httpClient.GetAsync(pedidosUri);
+
+            // 4. Tratar o resultado JSON dos pedidos
+            var jsonResponse = await response.Content.ReadAsStringAsync();
+
+            return JsonConvert.DeserializeObject<List<Order>>(jsonResponse);
         }
 
         // Grava o pedido
-        private void SaveOrder(Order order)
+        private async Task SaveOrderAsync(Order order)
         {
+
             var existingOrder = _orders.Where(o => o.Id == order.Id).SingleOrDefault();
             if (existingOrder != null)
             {
@@ -202,6 +199,15 @@ namespace Organico.Library.Data
             }
 
             _orders.Add(order);
+
+            // 1. Obter a URI da Azure Function do pedido
+            var pedidoUri = new Uri(_configuration["PedidosUrl"]);
+
+            // 2. Serializar o pedido
+            var jsonOrder = JsonConvert.SerializeObject(order);
+            var stringContent = new StringContent(jsonOrder, Encoding.UTF8,
+                "application/json");
+            await _httpClient.PostAsync(pedidoUri, stringContent);
         }
     }
 }

@@ -14,6 +14,8 @@ public class CartModel : PageModel
 
     public List<CartItem> CartItems { get; set; }
 
+    public decimal TotalAmount => CartItems?.Sum(item => item.Total) ?? 0;
+
     public CartModel(ILogger<CartModel> logger, IConfiguration configuration)
     {
         _logger = logger;
@@ -27,7 +29,7 @@ public class CartModel : PageModel
    }
 
 
-    public IActionResult OnPost()
+    public async Task<IActionResult> OnPostAsync()
     {
         if (Request.Form.Keys.Contains("addToCartSubmit"))
         {
@@ -36,7 +38,7 @@ public class CartModel : PageModel
 
         if (Request.Form.Keys.Contains("checkoutSubmit"))
         {
-            ECommerceData.Instance.CheckOut();
+            await ECommerceData.Instance.CheckOutAsync();
         }
 
         return Redirect("/cart");
