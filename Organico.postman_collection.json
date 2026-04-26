@@ -1,0 +1,113 @@
+{
+  "info": {
+    "_postman_id": "7c638268-7434-4246-aa6d-6284de4fccbd",
+    "name": "Organico",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "19833026"
+  },
+  "item": [
+    {
+      "name": "Carrinho",
+      "item": [
+        {
+          "name": "https://host/api/Carrinho",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Carrinho",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Carrinho"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "http://host/api/Carrinho",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "  {\n        \"productId\": \"4\",\n        \"icon\": \"🍊\",\n        \"description\": \"Tangerina (kg)\",\n        \"unitPrice\": 3.5,\n        \"quantity\": 100,\n        \"total\": 350,\n        \"id\": \"4\"\n    }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Carrinho",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Carrinho"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pedido",
+      "item": [
+        {
+          "name": "http://host/api/Pedido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Pedido?code={{code}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Pedido"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "{{code}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}

@@ -7,6 +7,7 @@
 .terraform/
 terraform.tfstate
 terraform.tfstate.backup
+terraform.tfstate.*
 
 # Azure Functions localsettings file
 local.settings.json
@@ -272,3 +273,4 @@ __pycache__/
 
 
 **/.vscode/
+appsettings.Development.json

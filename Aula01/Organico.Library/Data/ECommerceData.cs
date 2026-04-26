@@ -13,6 +13,7 @@ namespace Organico.Library.Data
         private IConfiguration _configuration;
 
         // 1. Novo objeto cliente para acesso cliente de requisições HTTP
+        private readonly HttpClient _httpClient = new HttpClient();
 
         private static ECommerceData? instance;
         public static ECommerceData Instance
@@ -51,39 +52,66 @@ namespace Organico.Library.Data
             _configuration = configuration;
         }
 
-        public List<CartItem> GetCartItems()
+        private Uri GetCarrinhoUri()
         {
-            // 1. Comentar o fluxo atual de listagem de itens
-            var items = _cartItems.Values.ToList();
-            items.Sort((item1, item2) => item1.ProductId.CompareTo(item2.ProductId));
-            return items;
+            var carrinhoUrl = _configuration?["CarrinhoUrl"];
 
-            // 2. Obter a URI da Azure Function do carrinho
-
-            // 3. Realizar a requisição para a Azure Function do carrinho
-
-            // 4. Tratar o resultado JSON do carrinho
-        }
-        
-        // Adiciona um item ao carrinho de compras
-        public void AddCartItem(CartItem cartItem)
-        {
-            var products = GetProductList();
-            var product = products.FirstOrDefault(p => p.Id == cartItem.ProductId);
-
-            // 1. Comentar o fluxo atual
-            if (product != null)
+            if (string.IsNullOrWhiteSpace(carrinhoUrl))
             {
-                var newCartItem = new CartItem(cartItem.Id, product.Id, product.Icon, product.Description, product.UnitPrice, cartItem.Quantity);
-                _cartItems[newCartItem.ProductId] = newCartItem;
+                throw new InvalidOperationException("A configuração 'CarrinhoUrl' não foi definida.");
             }
 
-            // 2. Obter a URI da Azure Function do carrinho
-
-            // 3. Serializar o item do carrinho
-
-            // 4. Invocar o HTTP Post para adicionar/modificar/remover item do carrinho
+            return new Uri(carrinhoUrl);
         }
+
+        public async Task<List<CartItem>> GetCartItems()
+       {
+           // 1. Comentar o fluxo atual de itens em memória
+           //var items = _cartItems.Values.ToList();
+
+           // 2. Obter a URI da Azure Function do carrinho
+           var carrinhoUrl = GetCarrinhoUri();
+
+           // 3. Realizar a requisição para a Azure Function do carrinho
+           var response = await _httpClient.GetAsync(carrinhoUrl);
+
+           // 4. Tratar o resultado JSON do carrinho
+          var jsonResponse = await response.Content.ReadAsStringAsync();
+           var items = JsonConvert.DeserializeObject<List<CartItem>>(jsonResponse) ?? new List<CartItem>();
+
+           _cartItems.Clear();
+           foreach (var item in items)
+           {
+               _cartItems[item.ProductId] = item;
+           }
+           return items;
+       }
+        
+        // Adiciona um item ao carrinho de compras
+             // Adiciona um item ao carrinho de compras
+       public async Task AddCartItem(CartItem cartItem)
+       {
+           var products = GetProductList();
+           var product = products.FirstOrDefault(p => p.Id == cartItem.ProductId);
+
+           // 1. Comentar o fluxo atual
+           //if (product != null)
+           //{
+           //    var newCartItem = new CartItem(cartItem.Id, product.Id, product.Icon, product.Description, product.UnitPrice, cartItem.Quantity);
+           //    _cartItems[newCartItem.ProductId] = newCartItem;
+           //}
+
+           // 2. Obter a URI da Azure Function do carrinho
+           var carrinhoUrl = GetCarrinhoUri();
+
+           // 3. Serializar o item do carrinho
+           var jsonItems = JsonConvert.SerializeObject(cartItem);
+           var stringContent = new StringContent(jsonItems, Encoding.UTF8, "application/json");
+
+           // 4. Invocar o HTTP Post para adicionar/modificar/remover item do carrinho
+           await _httpClient.PostAsync(carrinhoUrl, stringContent);
+       }
+
 
         // Cria um novo pedido e limpa o carrinho de compras
         public void CheckOut()

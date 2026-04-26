@@ -54,49 +54,57 @@ from datetime import datetime, timezone
 endpoint, primary_key, database_name, container_name, seed_file = sys.argv[1:6]
 
 with open(seed_file, encoding="utf-8") as file:
-    document = json.load(file)
+    documents = json.load(file)
 
-partition_key_value = document.get("id")
-if not partition_key_value:
-    raise SystemExit("Seed file must contain a non-empty id field.")
+if isinstance(documents, dict):
+    documents = [documents]
+
+if not isinstance(documents, list) or not documents:
+    raise SystemExit("Seed file must contain a document or a non-empty list of documents.")
 
 verb = "post"
 resource_type = "docs"
 resource_link = f"dbs/{database_name}/colls/{container_name}"
-x_ms_date = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT").lower()
-payload = json.dumps(document, ensure_ascii=False).encode("utf-8")
 
-string_to_sign = f"{verb}\n{resource_type}\n{resource_link}\n{x_ms_date}\n\n"
-signature = base64.b64encode(
-    hmac.new(
-        base64.b64decode(primary_key),
-        string_to_sign.encode("utf-8"),
-        hashlib.sha256,
-    ).digest()
-).decode("utf-8")
-authorization = urllib.parse.quote(f"type=master&ver=1.0&sig={signature}", safe="")
+for document in documents:
+    partition_key_value = document.get("id")
+    if not partition_key_value:
+        raise SystemExit("Each seed document must contain a non-empty id field.")
 
-request = urllib.request.Request(
-    url=f"{endpoint}{resource_link}/docs",
-    data=payload,
-    method="POST",
-    headers={
-        "Authorization": authorization,
-        "x-ms-date": x_ms_date,
-        "x-ms-version": "2018-12-31",
-        "x-ms-documentdb-is-upsert": "true",
-        "x-ms-documentdb-partitionkey": json.dumps([partition_key_value]),
-        "Content-Type": "application/json",
-    },
-)
+    x_ms_date = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT").lower()
+    payload = json.dumps(document, ensure_ascii=False).encode("utf-8")
 
-try:
-    with urllib.request.urlopen(request) as response:
-        if response.status not in {200, 201}:
-            raise SystemExit(f"Unexpected Cosmos DB response status: {response.status}")
-except urllib.error.HTTPError as error:
-    error_body = error.read().decode("utf-8", errors="replace")
-    raise SystemExit(f"Cosmos DB upsert failed: {error.code} {error.reason}: {error_body}")
+    string_to_sign = f"{verb}\n{resource_type}\n{resource_link}\n{x_ms_date}\n\n"
+    signature = base64.b64encode(
+        hmac.new(
+            base64.b64decode(primary_key),
+            string_to_sign.encode("utf-8"),
+            hashlib.sha256,
+        ).digest()
+    ).decode("utf-8")
+    authorization = urllib.parse.quote(f"type=master&ver=1.0&sig={signature}", safe="")
+
+    request = urllib.request.Request(
+        url=f"{endpoint}{resource_link}/docs",
+        data=payload,
+        method="POST",
+        headers={
+            "Authorization": authorization,
+            "x-ms-date": x_ms_date,
+            "x-ms-version": "2018-12-31",
+            "x-ms-documentdb-is-upsert": "true",
+            "x-ms-documentdb-partitionkey": json.dumps([partition_key_value]),
+            "Content-Type": "application/json",
+        },
+    )
+
+    try:
+        with urllib.request.urlopen(request) as response:
+            if response.status not in {200, 201}:
+                raise SystemExit(f"Unexpected Cosmos DB response status: {response.status}")
+    except urllib.error.HTTPError as error:
+        error_body = error.read().decode("utf-8", errors="replace")
+        raise SystemExit(f"Cosmos DB upsert failed: {error.code} {error.reason}: {error_body}")
 PY
 
 echo "Cosmos DB seed applied to container $container_name."

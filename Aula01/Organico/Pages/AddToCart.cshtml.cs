@@ -41,6 +41,8 @@ public class AddToCartModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
+        ECommerceData.Instance.SetConfiguration(_configuration);
+
         string productId = Request.Form["ProductId"].ToString();
         int quantity = int.Parse(Request.Form["Quantity"].ToString());
         var product = ECommerceData.Instance.GetProduct(productId);
@@ -52,7 +54,8 @@ public class AddToCartModel : PageModel
             quantity
         );
 
-        ECommerceData.Instance.AddCartItem(cartItem);
+        await ECommerceData.Instance.AddCartItem(cartItem);
         return Redirect("/cart");
     }
+
 }
